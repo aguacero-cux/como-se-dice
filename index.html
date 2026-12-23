@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>¿Cómo se dice?</title>
+<meta name="description" content="Una mascota pregunta cómo se dicen las cosas en tu lengua. Tú le enseñas.">
+<meta name="theme-color" content="#b3203f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<meta name="claude:search" content="Juego de mascota virtual tipo tamagotchi, en pixel art y con paisaje del campo de Oaxaca. Quien juega cuida a un tlacuache, chapulín, jaguar, gato o ajolote y le enseña palabras y frases en su lengua indígena: la mascota pregunta, y lo que no se sabe se investiga con la familia. Tiene encargos, diccionario propio, repaso, avances, personalización y un modo en clase con cinco actividades de grupo para proyectar. Es un demo.">
+<link rel="stylesheet" href="fuentes.css">
+<style>
+/* Sin light-dark(): en teléfonos de antes de 2024 dejaba las hojas transparentes */
+:root{color-scheme:light;--hoja:#ffffff;--tinta:#241a2e;--suave:#655a70;--linea:#ddd5e2;--campo:#f5f1f7;--marca:#b3203f;--casco:#b3203f;--sombra:#7c1330;--sobre:#fff;--boton:#ffc12e;--botinta:#2a1526}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--hoja:#211a2d;--tinta:#f6effa;--suave:#b9adc6;--linea:#443853;--campo:#2d243b;--marca:#ff7d92}}
+:root[data-theme=dark]{color-scheme:dark;--hoja:#211a2d;--tinta:#f6effa;--suave:#b9adc6;--linea:#443853;--campo:#2d243b;--marca:#ff7d92}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:var(--casco);color:var(--tinta);font:16px/1.45 Letras,"Noto Sans",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Jersey 15",Letras,system-ui,sans-serif;font-weight:400;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}canvas{image-rendering:pixelated;display:block}
+:focus-visible{outline:3px solid #38b6ff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#campo{position:relative;overflow:hidden;background:#58b3e8}#lienzo{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+#rotulo{position:absolute;left:16px;top:12px;color:#fff;text-shadow:2px 2px 0 #1d1626,-1px 0 0 #1d1626,0 -1px 0 #1d1626,1px 0 0 #1d1626,0 1px 0 #1d1626;pointer-events:none}
+#rotulo h1{font-size:36px}#rotulo p{margin:2px 0 0;font-size:14px;font-weight:700}
+#globo{position:absolute;left:50%;top:84px;transform:translateX(-50%);width:max-content;max-width:min(88%,380px);background:#fff;color:#241a2e;padding:9px 14px 10px;text-align:center;box-shadow:0 -4px 0 #1d1626,0 4px 0 #1d1626,-4px 0 0 #1d1626,4px 0 0 #1d1626}
+#globo::after{content:"";position:absolute;left:50%;top:100%;margin:4px 0 0 -6px;width:12px;height:6px;background:#fff;box-shadow:4px 0 0 -0px #1d1626,-4px 0 0 #1d1626,0 4px 0 #1d1626}
+#globo::before{content:"";position:absolute;left:50%;bottom:-4px;margin-left:-6px;width:12px;height:4px;background:#fff;z-index:1}
+#globo b{display:block;font-size:20px;line-height:1.3;overflow-wrap:anywhere}#globo span{display:block;font-size:14px;color:#655a70;line-height:1.35}
+#globo button{margin:7px 0 0;min-height:44px;padding:4px 14px;border:0;background:#ffc12e;color:#2a1526;font-weight:700;box-shadow:inset 0 -4px 0 #d98a12}
+#consola,#mb,#hoja>header{background:var(--tex) 0 0/var(--texw) auto,var(--casco);background-blend-mode:normal;image-rendering:pixelated}
+#consola{color:var(--sobre);box-shadow:0 -4px 0 #1d1626,inset 0 4px 0 #ffffff40;padding:16px max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-height:76vh;overflow-y:auto}
+#consola>*{max-width:560px;margin-inline:auto}
+#medidores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;font-size:14px;font-weight:700}
+.barra{height:12px;background:var(--sombra);box-shadow:0 0 0 2px #1d1626;margin-top:4px}.barra i{display:block;height:100%;background:linear-gradient(#8fe36c 0 50%,#5cc043 50%)}.barra.bajo i{background:linear-gradient(#ffd166 0 50%,#f5a524 50%)}
+#acciones{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:14px;margin-block:16px 14px;align-items:end}
+#acciones button{display:grid;justify-items:center;gap:4px;padding:10px 4px 14px;border:0;background:#fff7e8;color:#2a1526;font:400 24px/1.1 "Jersey 15",Letras,sans-serif;box-shadow:0 0 0 3px #1d1626,inset 0 -7px 0 #d9c7b4,0 7px 0 3px var(--sombra)}
+#acciones button:active{transform:translateY(5px);box-shadow:0 0 0 3px #1d1626,inset 0 -2px 0 #d9c7b4}
+#acciones #b-ensenar{background:var(--boton);color:var(--botinta);font-size:30px;padding-block:12px 18px;box-shadow:0 0 0 3px #1d1626,inset 0 -7px 0 #0000002e,0 7px 0 3px var(--sombra)}
+#acciones canvas{width:36px;height:36px}
+#b-clase{display:block;width:100%;min-height:48px;margin:0 auto 12px;border:0;background:#fff7e8;color:#2a1526;font:400 25px/1 "Jersey 15",Letras,sans-serif;box-shadow:0 0 0 3px #1d1626,inset 0 -5px 0 #d9c7b4;padding-bottom:9px}
+#b-guia{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;background:#fff;color:#2a1526;font:400 32px/1 "Jersey 15",sans-serif;box-shadow:0 0 0 3px #1d1626}
+#nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#nav button{position:relative;min-height:44px;border:0;background:var(--sombra);color:#fff;font-size:14px;font-weight:700;padding:4px 2px}
+#nav em{position:absolute;right:-2px;top:-8px;min-width:22px;padding:0 5px;background:#ffc12e;color:#2a1526;font-style:normal;font-size:13px;line-height:22px;box-shadow:0 0 0 2px #1d1626}
+#inicio h2{font-size:28px;margin-bottom:10px}#inicio label{display:block;font-weight:700;margin-top:12px}
+#inicio input[type=text]{width:100%;min-height:46px;margin-top:4px;padding:6px 12px;border:0;background:#fff;color:#241a2e;box-shadow:0 0 0 3px #1d1626}
+.esp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.esp label{margin:0!important;position:relative;text-align:center;font-size:13px;line-height:1.2;cursor:pointer}
+.esp input{position:absolute;opacity:0}.esp span{display:grid;justify-items:center;align-content:end;gap:4px;height:100%;padding:6px 2px 8px;background:var(--sombra);color:#fff}.esp canvas{width:100%;max-width:84px;height:auto}
+.esp :checked+span{background:#fff7e8;color:#2a1526;box-shadow:0 0 0 3px #1d1626}.esp :focus-visible+span{outline:3px solid #38b6ff;outline-offset:3px}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ppal{display:block;width:100%;min-height:52px;border:0;background:#ffc12e;color:#2a1526;font:400 26px/1.1 "Jersey 15",Letras,sans-serif;box-shadow:0 0 0 3px #1d1626,inset 0 -5px 0 #d98a12;padding:8px 12px 12px;margin-top:18px}
+.ppal:active{transform:translateY(3px)}.ppal:disabled{opacity:.5}
+@media(max-height:640px){#rotulo h1{font-size:28px}#globo{top:72px}#rotulo{top:8px}#acciones{margin-block:10px 10px}#acciones canvas{width:24px;height:24px}#consola{padding-top:12px}}
+@media(min-width:900px){#app{grid-template:minmax(0,1fr)/minmax(0,1fr) 400px}#consola{max-height:none;display:grid;align-content:center;box-shadow:-4px 0 0 #1d1626;padding:28px}#consola>*{width:100%}#acciones{margin-block:34px}#acciones canvas{width:48px;height:48px}}
+</style>
+<main id="app">
+  <section id="campo" aria-label="Tu mascota">
+    <canvas id="lienzo"></canvas>
+    <div id="rotulo"><h1 id="titulo">¿Cómo se dice?</h1><p id="etapa"></p></div>
+    <button id="b-guia" aria-label="Guía">?</button>
+    <div id="globo" aria-live="polite"></div>
+  </section>
+  <section id="consola">
+    <form id="inicio" hidden autocomplete="off">
+      <div id="p1"><h2>Elige a quién le vas a enseñar</h2>
+      <div class="esp" id="especies" role="radiogroup" aria-label="Mascota"></div>
+      <div class="dos"><label>¿Cómo se llama?<input type="text" id="i-nombre" maxlength="16" required autocapitalize="words" spellcheck="false"></label>
+      <label>¿Qué lengua?<input type="text" id="i-lengua" maxlength="40" required autocapitalize="none" spellcheck="false"></label></div>
+      <button class="ppal">Siguiente</button>
+      <div class="ligas"><button type="button" class="lig" id="i-guia">Guía</button><button type="button" class="lig" id="i-muro">Pantalla del grupo</button><button type="button" class="lig" id="i-acerca">Privacidad</button></div></div>
+      <div id="p2" hidden><h2>¿Y tú quién eres?</h2><div class="esp dosesp" id="yo" role="radiogroup" aria-label="Quién juega"></div>
+      <label>Tu nombre o apodo, si quieres<input type="text" id="i-yo" maxlength="16" spellcheck="false"></label><button class="ppal">Empezar</button><button type="button" class="lig" id="i-atras">Regresar</button></div>
+    </form>
+    <div id="mandos" hidden>
+      <div id="medidores"></div>
+      <div id="acciones">
+        <button id="b-comer"><canvas data-i="elote" width="12" height="12"></canvas>Comer</button>
+        <button id="b-ensenar"><canvas data-i="habla" width="12" height="12"></canvas>Enseñar</button>
+        <button id="b-jugar"><canvas data-i="pelota" width="12" height="12"></canvas>Jugar</button>
+      </div>
+      <button id="b-clase" hidden>Actividades del grupo</button>
+      <nav id="nav" aria-label="Secciones"><button data-h="encargos">Encargos</button><button data-h="palabras">Palabras</button><button data-h="avances">Avances</button><button data-h="ajustes">Mascota</button></nav>
+    </div>
+  </section>
+</main>
+<style>
+#hoja{width:min(100%,560px);max-width:none;height:fit-content;max-height:92%;margin:auto auto 0;padding:0;border:0;background:var(--hoja);color:var(--tinta);box-shadow:0 0 0 4px #1d1626;overflow:hidden}
+#hoja[open]{display:flex;flex-direction:column;animation:sube .18s steps(5)}@keyframes sube{from{transform:translateY(40%)}}
+#hoja::backdrop{background:#1d162699}@media(min-width:900px){#hoja{margin:auto}}
+#hoja>header{display:flex;align-items:center;gap:12px;padding:10px 8px 10px 18px;color:var(--sobre);box-shadow:0 4px 0 #1d1626;z-index:1}#hoja>header h2{flex:1;font-size:32px}
+.x{width:44px;height:44px;border:0;background:none;font:400 31px/1 "Jersey 15",sans-serif;flex:none}
+#cuerpo{padding:18px 18px calc(20px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
+#cuerpo h3{font-size:25px;margin:24px 0 8px}#cuerpo p{margin:0 0 10px}#cuerpo .s{color:var(--suave);font-size:14.5px}
+.preg{font-size:30px;font-weight:700;line-height:1.2;margin:0 0 6px!important;overflow-wrap:anywhere}
+#cuerpo label.c{display:block;font-weight:700;margin-top:12px}#cuerpo :is(input[type=text],input[type=search],select,textarea){display:block;width:100%;min-height:48px;margin-top:4px;padding:8px 12px;border:2px solid var(--suave);background:var(--campo);border-radius:0}
+#cuerpo #forma,#cuerpo #resp{font-size:22px;min-height:56px}
+.teclas{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.teclas button{min-width:44px;height:44px;border:0;background:var(--campo);box-shadow:inset 0 -3px 0 var(--linea);font-size:20px;padding:0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;border:0;padding:0}.chips label{position:relative;cursor:pointer}.chips input{position:absolute;opacity:0}.chips span{display:block;padding:9px 12px;min-height:44px;background:var(--campo);box-shadow:inset 0 0 0 1px var(--linea);font-size:15px}.chips :checked+span{background:var(--tinta);color:var(--hoja)}.chips :focus-visible+span{outline:3px solid #38b6ff}
+fieldset{border:0;padding:0;margin:14px 0 0}legend{font-weight:700;padding:0}
+.sec{display:block;width:100%;min-height:48px;margin-top:12px;padding:8px 12px;border:2px solid var(--tinta);background:none;font-weight:700}.lig{min-height:44px;border:0;background:none;padding:6px 0;color:var(--marca);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.fila{display:flex;gap:10px;flex-wrap:wrap}.fila>*{flex:1 1 150px}
+.aviso{padding:10px 12px;background:#ffc12e;color:#2a1526;margin-top:10px!important}
+.lista{list-style:none;margin:0;padding:0}.lista li{border-top:1px solid var(--linea)}.lista li>button{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:52px;padding:8px 0;border:0;background:none;text-align:start}.lista b{font-size:18px;overflow-wrap:anywhere}
+.niv{display:flex;gap:3px}.niv i{width:7px;height:14px;background:var(--linea)}.niv i.si{background:#4eae3f}
+.lista .enc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0}.lista .enc b{font-size:19px}.lista .enc .s{grid-column:1/-1;margin:0!important}.lista .enc button{display:block;width:auto;min-height:44px;border:0;background:#ffc12e;color:#2a1526;font-weight:700;padding:4px 14px}
+.abu{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:end;margin-bottom:14px}.abu canvas{width:92px;height:112px}.abu p{margin:0 0 14px!important;padding:10px 14px;background:var(--campo)}
+.comidas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.comidas button{display:grid;justify-items:center;align-content:start;gap:4px;border:0;background:var(--campo);padding:12px 4px;box-shadow:inset 0 -4px 0 var(--linea);line-height:1.2;font-size:13px}.comidas canvas{width:48px;height:48px}.comidas b{font-size:15px;overflow-wrap:anywhere;max-width:100%}
+.ops{display:grid;gap:10px;margin-top:14px}.ops button{min-height:54px;padding:10px 14px;border:0;background:var(--campo);box-shadow:inset 0 -4px 0 var(--linea);font-size:19px;font-weight:700;text-align:start;overflow-wrap:anywhere}.ops .bien{background:#4eae3f;color:#0d2410;box-shadow:none}.ops .mal{background:#f59aa6;color:#3a0f1a;box-shadow:none}
+.cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cifras b{display:block;font:400 56px/1 "Jersey 15",sans-serif;color:var(--marca)}.cifras span{font-size:14px;line-height:1.3;display:block}
+.tira{height:16px;background:var(--campo);box-shadow:inset 0 0 0 1px var(--linea)}.tira i{display:block;height:100%;background:#4eae3f}
+.camp{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.4em;gap:4px 10px;align-items:center;font-size:15px}.camp span:nth-child(3n){text-align:end;color:var(--suave)}
+.sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:14px}.sem div{height:84px;display:flex;flex-direction:column;justify-content:flex-end}.sem i{display:block;background:#e8315f}
+.rej{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.rej button{border:0;background:var(--campo);padding:6px 2px 8px;font-size:13px;line-height:1.25;min-height:44px}.rej canvas{width:100%;max-width:84px;margin:auto}.rej [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--marca)}.rej :disabled{opacity:.55;cursor:default}.rej i{display:block;height:26px;margin:2px 8px 6px;box-shadow:0 0 0 2px #1d1626}
+.pie{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:14px;align-items:stretch;margin:14px -18px 0;padding:12px 21px 14px;background:var(--hoja);border-top:1px solid var(--linea)}.pie>*{margin:0!important;line-height:1.2}
+details{margin-top:12px}summary{min-height:44px;padding-top:10px;font-weight:700;cursor:pointer}
+#inicio .lig{color:inherit;display:block;margin:8px auto 0}.ligas{display:flex;justify-content:center;gap:6px 18px;flex-wrap:wrap}#inicio .ligas .lig{margin:8px 0 0}
+.dosesp{grid-template-columns:repeat(2,minmax(0,1fr));max-width:280px;margin-inline:auto}#cuerpo .dosesp{margin:0 0 10px}.dosesp canvas{max-width:72px;margin-top:4px}.dosesp span{font-size:16px}#cuerpo .esp span{background:var(--campo);color:var(--tinta)}#cuerpo .esp :checked+span{box-shadow:inset 0 0 0 3px var(--marca)}
+.sug button{min-height:44px;padding:8px 12px;border:0;background:var(--campo);box-shadow:inset 0 0 0 1px var(--linea);font-size:16px}a{color:var(--marca);font-weight:700}
+.modo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.modo label{position:relative;cursor:pointer}.modo input{position:absolute;opacity:0}.modo span{display:block;height:100%;padding:12px;background:var(--campo);box-shadow:inset 0 0 0 1px var(--linea);font-size:14.5px;line-height:1.3}.modo b{display:block;font-size:17px}.modo :checked+span{background:#ffc12e;color:#2a1526;box-shadow:inset 0 0 0 3px #1d1626}.modo :focus-visible+span{outline:3px solid #38b6ff}
+.bien{background:linear-gradient(#9bd9f2 70%,#79b854 70%);margin:-18px -18px 14px;padding:14px 0 0}.bien canvas{width:min(100%,375px);margin:auto}.bl{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}.bl li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:center}.bl canvas{width:36px;height:36px}
+#cuerpo ol,.act ol{padding-left:1.3em;margin:0 0 12px}#cuerpo li,.act li{margin-bottom:6px}#cuerpo .lista li,.act .lista li,.bl li{margin:0}summary{font-size:18px}
+.teclas small{font-size:13px;margin-inline-start:3px;color:var(--suave)}.teclas .may{font-size:16px;font-weight:700;padding:0 10px}.teclas .may[aria-pressed=true]{background:var(--tinta);color:var(--hoja)}
+.sep{border-top:1px solid var(--linea);margin-top:22px;padding-top:2px}input[type=file]{width:100%;min-height:44px;margin-top:8px}
+.vacio{padding:18px;background:var(--campo)}
+</style>
+<dialog id="hoja" aria-labelledby="h-t"><header><h2 id="h-t"></h2><button class="x" id="cerrar" aria-label="Cerrar">x</button></header><div id="cuerpo"></div></dialog>
+<style>
+#muro{position:fixed;inset:0;z-index:5;display:grid;grid-template-rows:auto minmax(0,1fr);background:#58b3e8;color:#241a2e}
+#fondo{position:absolute;inset:0}#muro>*{position:relative}#muro>#fondo{position:absolute}
+#mb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px max(14px,env(safe-area-inset-left));color:var(--sobre);box-shadow:0 4px 0 #1d1626}
+#mb h2{font-size:clamp(26px,2.6vw,42px);flex:1 1 150px}@media(max-width:600px){#mb :is(button,select){padding-inline:10px;font-size:15px}}#mb :is(button,select){min-height:44px;border:0;padding:6px 14px;font-weight:700;background:#fff7e8;color:#2a1526;max-width:100%}#mb [aria-pressed=true]{background:var(--boton);color:var(--botinta)}
+#mc{overflow:auto;padding:clamp(18px,2.4vw,40px)}
+.tarj{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(150px,21vw,340px)),1fr));gap:clamp(16px,2vw,30px)}
+.tarj button{border:0;background:#fff;padding:14px 12px 16px;text-align:center;box-shadow:0 -4px 0 #1d1626,0 4px 0 #1d1626,-4px 0 0 #1d1626,4px 0 0 #1d1626;display:grid;gap:6px;align-content:center}
+.tarj b{display:block;font-size:clamp(23px,2.5vw,44px);line-height:1.25;overflow-wrap:anywhere}.tarj span{font-size:clamp(15px,1.35vw,24px);color:#5b5066}.mk{display:inline-block;font-size:.55em;padding:1px 8px;margin-inline-start:8px;vertical-align:middle;background:#e9e2ee;color:#241a2e}.mk.ok{background:#8fdc78}.mk.duda{background:#ffc12e}
+#una{height:100%;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;gap:14px}
+#una .g{max-width:min(100%,1300px);background:#fff;padding:clamp(14px,2vw,34px) clamp(18px,3vw,56px);text-align:center;box-shadow:0 -6px 0 #1d1626,0 6px 0 #1d1626,-6px 0 0 #1d1626,6px 0 0 #1d1626}
+#una .es{margin:0 0 6px;font-size:clamp(20px,2.6vw,46px);color:#5b5066}#una .f{display:block;font-weight:700;line-height:1.4;overflow-wrap:anywhere}#una .r{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0 12px}
+#una button{min-height:48px;border:0;padding:6px 16px;background:#efe8f3;color:#241a2e;font-weight:700;font-size:clamp(15px,1.2vw,20px)}#una [data-v=ok][aria-pressed=true]{background:#8fdc78}#una [data-v=duda][aria-pressed=true]{background:#ffc12e}
+#una .n{display:flex;gap:14px;align-items:center;align-self:end;background:#fff;padding:8px;box-shadow:0 0 0 4px #1d1626}#una .n button{background:#ffc12e;font-size:20px}
+#una .d{margin:6px 0 0;font-size:clamp(15px,1.3vw,22px);color:#5b5066}.act{max-width:1100px;margin:auto;padding-bottom:24vh}.act .g{max-width:860px;margin:auto;background:var(--hoja);color:var(--tinta);padding:clamp(16px,2.4vw,34px);box-shadow:0 0 0 4px #1d1626}
+.act .lema{font-size:clamp(21px,2.1vw,34px);font-weight:700;line-height:1.25;margin:0 0 12px}.act .grande{font-weight:700;line-height:1.3;margin:0 0 8px;overflow-wrap:anywhere;text-align:center}.act .es2{text-align:center;color:var(--suave);font-size:clamp(18px,1.9vw,30px);margin:0 0 12px}.act .s2{color:var(--suave);margin:10px 0}.act :is(p,li){font-size:clamp(16px,1.35vw,21px)}.act .aviso{font-size:16px}
+.act label.c{display:block;font-weight:700;margin-top:12px}.act :is(input[type=text],textarea){display:block;width:100%;min-height:54px;margin-top:4px;padding:8px 12px;border:2px solid var(--suave);background:var(--campo);font-size:22px;border-radius:0}.act .fila{margin-top:16px;align-items:stretch}.act .fila>*{margin:0}.act .fila .ppal{flex-grow:2}
+.tarj2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px}.tarj2.dosc{max-width:860px;margin:auto}.tarj2 button{border:0;background:var(--hoja);color:var(--tinta);padding:18px 18px 22px;text-align:start;box-shadow:0 0 0 4px #1d1626;display:grid;align-content:start;gap:6px}.tarj2 b{font:400 clamp(27px,2.3vw,36px)/1.05 "Jersey 15",Letras,sans-serif}.tarj2 i{font-style:normal;font-size:14px;font-weight:700;color:var(--marca)}.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.tres .ppal{margin:0;font-size:44px}
+#mc .vac{max-width:640px;margin:auto;background:#fff;padding:22px;box-shadow:0 0 0 4px #1d1626;font-size:18px}
+</style>
+<section id="muro" hidden aria-label="Pantalla del grupo"><canvas id="fondo"></canvas><div id="mb"></div><div id="mc"></div></section>
+<script src="lexico.js"></script>
+<script src="textos.js"></script>
+<script src="musica.js"></script>
+<script src="sprites.js"></script>
+<script src="sprites-libres.js"></script>
+<script src="juego.js"></script>
+</body>
+</html>

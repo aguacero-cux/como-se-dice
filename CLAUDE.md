@@ -16,7 +16,8 @@ Mascota virtual en pixel art para enseñar vocabulario en lenguas indígenas. P�
 - No renombrar claves ni ids de `lexico.js`: las partidas guardadas dependen de ellos. Las conversiones van en `cambia()` y `sano()`.
 - Puede haber varias pestañas: `alDia()` toma lo que guardó otra. No escribir la partida sin pasar por `guarda()`.
 - Un campo nuevo en la partida se agrega también en `sano()`, con su tipo; si no, se pierde al recargar. «Empezar de cero» debe borrar todas las claves.
-- `window.claude` solo existe cuando el juego se abre dentro de Claude; ahí solo sirve para descargar la tabla de palabras.
+- `window.claude` solo existe cuando el juego se abre dentro de Claude; ahí solo sirve para las descargas (`descarga()`).
+- «Adelantar 8 horas» solo aparece con `?prueba` en la dirección: cambia de forma permanente las fechas de la partida.
 
 ## Agregar
 - Pregunta: una línea en `lexico.js`.

@@ -22,7 +22,7 @@ Para probarlo en tu computadora basta abrir `index.html`. Para obtener una versi
 ## Privacidad
 
 - El juego no recaba datos: no tiene cuentas, cookies, estadísticas ni servidor, y no pide nada a otros sitios.
-- Las palabras y los avances se guardan en el navegador de cada dispositivo (localStorage). Si se borran los datos del navegador, se pierden; en Mascota se puede copiar un respaldo.
+- Las palabras y los avances se guardan en el navegador de cada dispositivo (localStorage). Si se borran los datos del navegador, se pierden; en Mascota se puede descargar un respaldo. En iPhone y iPad, Safari puede borrarlos tras unos 7 días sin uso; se evita agregando el juego a la pantalla de inicio.
 - El alojamiento puede registrar la dirección IP de las visitas. GitHub declara que lo hace por seguridad.
 - Este repositorio es público: no subas listas de palabras, nombres ni diccionarios sin permiso de quien los hizo.
 
